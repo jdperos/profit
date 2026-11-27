@@ -46,6 +46,8 @@ In game, after an Auctionator scan:
 - `/prof tooltip`: show or hide the estimated disenchant value and craft cost in item tooltips (on
   by default; hold Shift for the disenchant materials and their chances, and the craft's reagents
   and profit). The craft cost uses the cheapest recipe you know, or the cheapest of any if you know none.
+- `/prof forget [profession]`: clear the recipes recorded as known for one profession (or all), then open
+  your own profession window to record them again
 - `/prof changelog`: what's new in each update (also shown once after updating)
 - `/prof debug`: the client build, which game API each feature uses (MISSING if one is missing),
   and what's been detected and recorded; paste it into bug reports

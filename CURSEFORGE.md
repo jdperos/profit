@@ -33,6 +33,7 @@ In the window you can filter to recipes you know, recipes you know plus ones a t
 *   `/prof minimap`: show or hide the minimap button
 *   `/prof tooltip`: show or hide disenchant values and craft costs in item tooltips
 *   `/prof export`: share what you've recorded (see below)
+*   `/prof forget [profession]`: clear recorded known recipes, then reopen your profession window
 *   `/prof changelog`: what's new in each update
 *   `/prof debug`: details to include in a bug report
 
