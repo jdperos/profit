@@ -62,12 +62,46 @@ local function ScanSkills()
   ns.Refresh()
 end
 
+-- This character's live rank in a profession from its skill list, or nil if it isn't listed
+-- (not learned, or hidden under a collapsed header). Only on clients with the Classic skill list.
+local function OwnRank(profession)
+  if not (GetNumSkillLines and GetSkillLineInfo) then return nil end
+  for i = 1, GetNumSkillLines() do
+    local name, isHeader, _, rank = GetSkillLineInfo(i)
+    if not isHeader and name == profession then return rank end
+  end
+  return nil
+end
+
+-- false when the open window shows someone else's recipes (a linked profession, a guild
+-- profession, an NPC crafter), so scanning it would record their recipes as ours.
+-- Where the game can't say, the window's rank must match this character's own rank.
+local function IsOwnWindow(profession, rank)
+  local function flag(f)
+    if not f then return false end
+    local ok, value = pcall(f)
+    return ok and value and true or false
+  end
+  local api = C_TradeSkillUI or {}
+  if flag(api.IsTradeSkillLinked) or flag(api.IsTradeSkillGuild) or flag(api.IsNPCCrafting)
+    or flag(IsTradeSkillLinked) or flag(IsTradeSkillGuild) then
+    return false
+  end
+  if profession and rank and GetNumSkillLines then
+    local own = OwnRank(profession)
+    if own == nil then return ProfitCharDB.skills[profession] == rank end
+    if own ~= rank then return false end
+  end
+  return true
+end
+
 local function ScanModern()
   local info = C_TradeSkillUI.GetBaseProfessionInfo and C_TradeSkillUI.GetBaseProfessionInfo()
   local profession = info and info.professionName
   if not profession and C_TradeSkillUI.GetTradeSkillLine then
     profession = select(2, C_TradeSkillUI.GetTradeSkillLine())
   end
+  if not IsOwnWindow(profession, info and info.skillLevel) then return end
   local spellIDs = {}
   for _, recipeID in ipairs(C_TradeSkillUI.GetAllRecipeIDs() or {}) do
     local recipe = C_TradeSkillUI.GetRecipeInfo(recipeID)
@@ -98,16 +132,18 @@ end
 local function ScanTradeSkill()
   if C_TradeSkillUI and C_TradeSkillUI.GetAllRecipeIDs then return ScanModern() end
   local profession, rank = GetTradeSkillLine()
+  if not IsOwnWindow(profession, rank) then return end
   ScanClassic(GetNumTradeSkills(), GetTradeSkillInfo, GetTradeSkillRecipeLink, profession)
   StoreSkill(profession, rank)
 end
 
 local function ScanCraft()
+  local profession, rank = GetCraftDisplaySkillLine()
+  if not IsOwnWindow(profession, rank) then return end
   ScanClassic(GetNumCrafts(), function(i)
     local name, _, kind = GetCraftInfo(i)
     return name, kind
-  end, GetCraftRecipeLink or GetCraftItemLink, (GetCraftDisplaySkillLine()))
-  local profession, rank = GetCraftDisplaySkillLine()
+  end, GetCraftRecipeLink or GetCraftItemLink, profession)
   StoreSkill(profession, rank)
 end
 
