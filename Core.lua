@@ -685,6 +685,7 @@ SlashCmdList.PROFIT = function(msg)
     print("/prof export - copy your trainer and merchant recordings to share")
     print("/prof minimap - show or hide the minimap button")
     print("/prof tooltip - show or hide disenchant values and craft costs in item tooltips")
+    print("/prof forget [profession] - clear recorded known recipes, then reopen your window to re-record")
     print("/prof debug - which game APIs Profit uses on this client")
     print("/prof testdisenchant - show the \"didn't expect\" popup after your next disenchant")
     print("/prof changelog - what's new in each update")
@@ -711,6 +712,11 @@ SlashCmdList.PROFIT = function(msg)
     if ns.ToggleMinimapButton then ns.ToggleMinimapButton() end
   elseif cmd == "tooltip" then
     if ns.ToggleTooltip then ns.ToggleTooltip() end
+  elseif cmd == "forget" then
+    local name = ProfessionName(rest)
+    if name == false then print("Unknown profession \"" .. rest .. "\"") return end
+    ns.ForgetKnown(name)
+    print("Profit: forgot known " .. (name or "all") .. " recipes. Open your own profession window to re-record them.")
   else
     local spellID = FindRecipe(msg)
     if not spellID then print("No recipe matching \"" .. msg .. "\"") return end

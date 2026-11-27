@@ -111,6 +111,12 @@ local function ScanCraft()
   StoreSkill(profession, rank)
 end
 
+-- Drop a profession's recorded recipes (all professions if nil); reopening its window re-records them.
+function ns.ForgetKnown(profession)
+  if profession then ProfitCharDB.known[profession] = nil else ProfitCharDB.known = {} end
+  ns.Refresh()
+end
+
 -- Open the game's profession window at a recipe this character knows. Returns true if it did.
 -- The modern window can be opened directly. Classic's can't (only a spell cast opens it), so
 -- there we can only select the recipe in a window that's already open.
